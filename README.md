@@ -2,6 +2,8 @@
 
 **Type your JEE rank, see every IIT, NIT, IIIT and GFTI seat it could get, checked against four years of official JoSAA closing ranks.**
 
+**Live:** https://swastik87871-cell.github.io/rank-compass/ (free, no sign-up, nothing you type leaves your device)
+
 ![Rank Compass results](docs/screenshot-predict.png)
 
 ## The problem
