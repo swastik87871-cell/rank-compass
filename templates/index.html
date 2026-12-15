@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank Compass: JoSAA college predictor from official cutoffs</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Rank Compass</h1>
+  <p class="sub">Which IIT, NIT, IIIT or GFTI seats could your JEE rank get? Checked against the official JoSAA closing ranks for {{ meta.years|join(', ') }}.</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="predict">Find my seats</button>
+  <button role="tab" aria-selected="false" data-tab="target">What rank do I need?</button>
+</nav>
+
+<main>
+<section id="tab-predict">
+  <form id="form" class="card">
+    <fieldset>
+      <legend>About you</legend>
+      <label>Category
+        <select name="category">{% for c in meta.categories %}<option>{{ c }}</option>{% endfor %}</select>
+      </label>
+      <label>Home state (domicile)
+        <select name="state"><option value="">Choose…</option>{% for s in meta.states %}<option>{{ s }}</option>{% endfor %}</select>
+      </label>
+      <label class="check"><input type="checkbox" name="female"> Female (adds female-only seats)</label>
+      <label class="check"><input type="checkbox" name="pwd"> Person with disability (PwD)</label>
+    </fieldset>
+    <fieldset>
+      <legend>JEE Main ranks <small>(for NITs, IIITs, GFTIs)</small></legend>
+      <label>CRL rank <input name="main_crl" inputmode="numeric" placeholder="e.g. 25000"></label>
+      <label class="catonly">Category rank <input name="main_cat" inputmode="numeric"></label>
+      <label class="pwdonly">PwD rank (your category) <input name="main_pwd" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset>
+      <legend>JEE Advanced ranks <small>(for IITs, leave blank if not qualified)</small></legend>
+      <label>CRL rank <input name="adv_crl" inputmode="numeric"></label>
+      <label class="catonly">Category rank <input name="adv_cat" inputmode="numeric"></label>
+      <label class="pwdonly">PwD rank (your category) <input name="adv_pwd" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Narrow it down <small>(optional)</small></legend>
+      <div class="types">{% for t in meta.inst_types %}<label class="check"><input type="checkbox" name="inst_types" value="{{ t }}" checked> {{ t }}</label>{% endfor %}</div>
+      <label>Branch contains <input name="branch" placeholder="e.g. Computer"></label>
+    </fieldset>
+    <button type="submit">Show my seats</button>
+    <p id="error" role="alert"></p>
+  </form>
+
+  <div id="summary" aria-live="polite"></div>
+  <div id="filters" hidden>
+    <label class="check"><input type="checkbox" data-chance="Safe" checked> Safe</label>
+    <label class="check"><input type="checkbox" data-chance="Likely" checked> Likely</label>
+    <label class="check"><input type="checkbox" data-chance="Reach" checked> Reach</label>
+    <input id="search" placeholder="Filter by college or branch" aria-label="Filter by college or branch">
+    <label>Sort <select id="sort">
+      <option value="best">Most competitive seats first</option>
+      <option value="safe">Safe first, then Likely, then Reach</option>
+      <option value="inst">Institute A to Z</option>
+    </select></label>
+    <button type="button" id="csv">Download as CSV</button>
+  </div>
+  <div class="tablewrap"><table id="results" hidden>
+    <thead><tr><th>Chance</th><th>Institute</th><th>Branch</th><th>Quota / seat</th><th>Your rank</th><th>Closing rank by year (final round)</th><th>Latest round 1</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+
+<section id="tab-target" hidden>
+  <div class="card">
+    <p>Pick a college and branch to see the closing rank in every round and year. Use it to set a target rank while you prepare.</p>
+    <label>Institute
+      <select id="t-inst"><option value="">Choose…</option>{% for i in meta.institutes %}<option>{{ i }}</option>{% endfor %}</select>
+    </label>
+    <label>Branch <select id="t-branch" disabled></select></label>
+    <label>Seat type
+      <select id="t-seat">{% for c in meta.categories %}<option>{{ c }}</option>{% endfor %}</select>
+    </label>
+    <label class="check"><input type="checkbox" id="t-female"> Female-only seats</label>
+  </div>
+  <div id="t-out"></div>
+</section>
+
+<aside class="card note">
+  <h2>Read this before you trust a result</h2>
+  <ul>
+    <li><b>Safe</b>: your rank is within 85% of last year's closing rank and would have been enough in every year shown. <b>Likely</b>: at or below last year's closing rank. <b>Reach</b>: up to 15% worse than last year's closing rank, or it worked in an earlier year.</li>
+    <li><b>Tested on real outcomes:</b> labelling 2025 seats using only 2022 to 2024 data, ranks marked Safe really got the seat 96.5% of the time, Likely 69.7%, Reach 30.8%. Put enough Safe choices at the bottom of your list.</li>
+    <li>This is past data, not a promise. Closing ranks move every year with seat changes, new branches and how many students choose each college.</li>
+    <li>IIT seats use JEE Advanced ranks. All others use JEE Main ranks. Category seats compare your <i>category</i> rank.</li>
+    <li>Not covered: B.Arch/B.Planning (Paper 2), preparatory-course seats, the OPEN (PwD) list for reserved-category PwD students, and Home State rules for institutes whose quota covers more than one state.</li>
+    <li>Source: <a href="https://josaa.admissions.nic.in/applicant/seatmatrix/openingclosingrankarchieve.aspx" rel="noopener">JoSAA opening and closing rank archive</a> (official). Not affiliated with JoSAA. Always confirm on the official site before choice filling.</li>
+  </ul>
+</aside>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
