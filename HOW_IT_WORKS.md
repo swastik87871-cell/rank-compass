@@ -94,13 +94,15 @@ The JoSAA archive page is an old-style **ASP.NET WebForms** page. There's no dow
 The page also has hidden fields, `__VIEWSTATE` and `__EVENTVALIDATION`. They are the server's memory of what the page looked like, and the server rejects a request that doesn't send them back. So the script does exactly what a browser does:
 
 ```python
-t = s.get(URL).text                          # 1. load the page once
-for f, v in [('ddlYear', year), ('ddlroundno', rnd), ...]:
-    form[P + f] = v                          # 2. "choose" a dropdown value
-    d = hidden(t); d.update(form)            # 3. send back the hidden fields from the LAST page
-    d['__EVENTTARGET'] = P + f               #    and say which dropdown changed
-    t = s.post(URL, data=d).text             # 4. the reply is the next version of the page
+page = s.get(URL).text                       # 1. load the page once
+for field, value in [("ddlYear", year), ("ddlroundno", rnd), ...]:
+    form[P + field] = value                  # 2. "choose" a dropdown value
+    data = hidden_fields(page) | form | {    # 3. send back the hidden fields from the LAST page
+        "__EVENTTARGET": P + field, ...}     #    and say which dropdown changed
+    page = s.post(URL, data=data).text       # 4. the reply is the next version of the page
 ```
+
+(`a | b` on two dicts makes a new dict with both; where they share a key, `b` wins.)
 
 Then it presses Submit and uses a regular expression to pull every `<tr>` row of the result table into a CSV.
 
