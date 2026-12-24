@@ -5,9 +5,13 @@ let results = [], years = [];
 // One way to call the API. On the static (GitHub Pages) build there is no server, so
 // engine.js answers the same requests in the browser with the same rules.
 async function api(path, body) {
-  if (window.rcEngine) return window.rcEngine.call(path, body);
-  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
-  return { ok: r.ok, json: await r.json() };
+  try {
+    if (window.rcEngine) return await window.rcEngine.call(path, body);
+    const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+    return { ok: r.ok, json: await r.json() };
+  } catch {
+    return { ok: false, json: { error: "The cutoffs could not be loaded. Check your internet, then try again." } };
+  }
 }
 
 // Tabs
@@ -120,7 +124,9 @@ $("#t-inst").addEventListener("change", async () => {
   const inst = $("#t-inst").value, sel = $("#t-branch");
   sel.disabled = !inst;
   if (!inst) return;
-  const { json: j } = await api("/api/programs?institute=" + encodeURIComponent(inst));
+  const { ok, json: j } = await api("/api/programs?institute=" + encodeURIComponent(inst));
+  $("#t-out").textContent = ok ? "" : j.error;
+  if (!ok) { $("#t-inst").value = ""; sel.disabled = true; return; }
   sel.innerHTML = "<option value=''>Choose…</option>" + j.branches.map(b => `<option>${esc(b)}</option>`).join("");
 });
 ["#t-branch", "#t-seat", "#t-female"].forEach(s => $(s).addEventListener("change", loadTrend));
